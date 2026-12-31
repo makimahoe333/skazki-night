@@ -3,13 +3,16 @@
 // Bound cache names to this Pages subpath. Increment the shell version on release.
 const scope = self.registration.scope;
 const prefix = 'skazki:' + scope;
-const shell = prefix + 'shell-v4';
+importScripts('./recordings.js');
+const shell = 'skazki-cache-v5';
 const recordings = prefix + 'audio-v1';
 const files = [
   './', './index.html', './styles.css', './audio-engine.js', './stories-data.js',
-  './app.js', './manifest.json', './icons/icon.svg', './audio/README.txt',
+  './app.js', './recordings.js', './manifest.json', './icons/icon.svg', './audio/README.txt',
   ...['tractor', 'bear', 'cloud', 'newyear', 'train', 'custom'].flatMap(theme =>
-    [1, 2, 3, 4].map(page => './icons/scenes/' + theme + '_' + page + '.webp'))
+    [1, 2, 3, 4].map(page => './icons/scenes/' + theme + '_' + page + '.webp')),
+  ...['carbot', 'fixiki', 'thomas', 'tsvetnyashki', 'cars'].flatMap(theme =>
+    [1, 2, 3, 4].map(page => './icons/scenes/' + theme + '_' + page + '.svg'))
 ];
 const urls = new Set(files.map(file => new URL(file, scope).href));
 
@@ -17,6 +20,18 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(shell);
     await cache.addAll([...urls].map(url => new Request(url, {cache:'reload'})));
+    // Optional media must never prevent a shell upgrade on low-storage devices.
+    const audio = await caches.open(recordings);
+    for (const path of FamilyRecordings) {
+      const url = new URL(path, scope).href;
+      try {
+        if (await audio.match(url)) continue;
+        const response = await fetch(url);
+        if (response.status === 200 && response.headers.get('Content-Type')?.startsWith('audio/')) {
+          await audio.put(url, response);
+        }
+      } catch {}
+    }
     await self.skipWaiting();
   })());
 });
@@ -36,17 +51,13 @@ async function recording(request) {
   const url = request.url;
   let response = await cache.match(url);
   if (request.method === 'HEAD') {
+    if (response) return new Response(null, {headers:response.headers});
     try {
       const online = await fetch(request);
-      if (!response || !online.ok) return online;
-      if (['etag','last-modified','content-length'].some(key =>
-        online.headers.has(key) && online.headers.get(key) !== response.headers.get(key))) {
-        await cache.delete(url);
-      }
-      return online;
-    } catch {
-      return response ? new Response(null, {headers:response.headers}) : new Response(null, {status:404});
-    }
+      if (online.ok && online.headers.get('Content-Type')?.startsWith('audio/')) return online;
+    } catch {}
+    // Missing optional voices are a normal inventory result.
+    return new Response(null, {status:204});
   }
   if (!response) {
     response = await fetch(url);
@@ -80,7 +91,7 @@ self.addEventListener('fetch', event => {
   url.search = '';
   if (req.method === 'GET' && urls.has(url.href)) {
     event.respondWith(caches.open(shell).then(async cache => (await cache.match(url.href)) || fetch(req)));
-  } else if (/^audio\/(?:papa|mama)_(?:tractor|bear|cloud|newyear|train)\.mp3$/.test(url.href.slice(scope.length))) {
+  } else if (/^audio\/(?:papa|mama)_(?:tractor|bear|cloud|newyear|train|carbot|fixiki|thomas|tsvetnyashki|cars)\.mp3$/.test(url.href.slice(scope.length))) {
     event.respondWith(recording(req).catch(() => new Response(null, {status:503})));
   }
 });

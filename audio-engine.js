@@ -11,6 +11,7 @@ class SleepAudioEngine {
     this.scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
     this.note = 2;
     this.media = new Audio();
+    this.media.crossOrigin = 'anonymous';
     this.media.preload = 'auto';
     this.media.playsInline = true;
   }
@@ -26,12 +27,6 @@ class SleepAudioEngine {
       this.voice = ctx.createGain();
       this.level.connect(this.background).connect(ctx.destination);
       this.voice.connect(ctx.destination);
-      try {
-        this.input = ctx.createMediaElementSource(this.media);
-        this.input.connect(this.voice);
-      } catch {
-        // A browser without a media source node can still play native audio.
-      }
       // Prime this specific media element within the original touch gesture.
       const bytes = new Uint8Array(204);
       const header = new DataView(bytes.buffer);
@@ -49,6 +44,34 @@ class SleepAudioEngine {
 
   async resume() {
     if (this.ctx && ['suspended', 'interrupted'].includes(this.ctx.state)) await this.ctx.resume();
+  }
+
+  analyseVoice() {
+    // Capture is irreversible for an element. Leave native playback alone if
+    // the context did not resume during the touch, or analysis is unavailable.
+    const ctx = this.ctx;
+    if (this.input || ctx?.state !== 'running') return;
+    try {
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = .68;
+      this.input = ctx.createMediaElementSource(this.media);
+      this.input.connect(this.voice);
+      // Tap the signal before the fade. Ambience never enters this branch.
+      this.input.connect(analyser);
+      this.analyser = analyser;
+      this.bins = new Uint8Array(analyser.frequencyBinCount);
+    } catch {
+      // Analysis is optional. The voice is connected independently above.
+    }
+  }
+
+  sampleVoice() {
+    if (!this.analyser || this.ctx.state !== 'running') return null;
+    try {
+      this.analyser.getByteFrequencyData(this.bins);
+      return this.bins;
+    } catch { return null; }
   }
 
   ramp(param, target, duration) {

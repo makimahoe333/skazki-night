@@ -1,0 +1,6 @@
+skazki-family-key*
+*.key
+.env*
+*.local
+*.part
+__pycache__/
