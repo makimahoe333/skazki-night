@@ -4,7 +4,7 @@
 const scope = self.registration.scope;
 const prefix = 'skazki:' + scope;
 importScripts('./recordings.js');
-const shell = 'skazki-cache-v5';
+const shell = 'skazki-cache-v6';
 const recordings = prefix + 'audio-v1';
 const files = [
   './', './index.html', './styles.css', './audio-engine.js', './stories-data.js',
@@ -38,7 +38,8 @@ self.addEventListener('install', event => {
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    const old = (await caches.keys()).filter(name => name.startsWith(prefix + 'shell-') && name !== shell);
+    const old = (await caches.keys()).filter(name =>
+      name === 'skazki-cache-v5' || name.startsWith(prefix + 'shell-'));
     await Promise.all(old.map(name => caches.delete(name)));
     await self.clients.claim();
   })());
