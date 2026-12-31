@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Волшебный ночник-сказочник",
+  "short_name": "Ночник",
+  "description": "Уютные сказки для Аяза и Дамира с колыбельной и звуками дождя",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FDF8F2",
+  "theme_color": "#FDF8F2",
+  "categories": ["kids", "books", "entertainment"],
+  "icons": [
+    {"src": "./icons/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any"},
+    {"src": "./icons/icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "maskable"}
+  ]
+}

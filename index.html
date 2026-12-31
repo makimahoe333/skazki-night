@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#FDF8F2">
+  <meta name="color-scheme" content="light only">
+  <meta name="description" content="Тёплые сказки для Аяза и Дамира под тихий дождик или колыбельную. С любовью от Санжара.">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ночник">
+  <meta name="referrer" content="no-referrer">
+  <title>Волшебный ночник-сказочник</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script>
+    (() => {
+      try {
+        if (localStorage.getItem('skazki_welcomed_2027')) document.documentElement.classList.add('welcomed');
+      } catch {}
+      const image = new Image();
+      image.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 180;
+        canvas.getContext('2d').drawImage(image, 0, 0, 180, 180);
+        try {
+          document.querySelector('link[rel="apple-touch-icon"]').href = canvas.toDataURL('image/png');
+        } catch {}
+      };
+      image.src = './icons/icon.svg';
+    })();
+  </script>
+  <script defer src="./stories-data.js"></script>
+  <script defer src="./audio-engine.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="sparkles" viewBox="0 0 28 28">
+        <path fill="currentColor" stroke="none" d="M11 3Q12.6 13.5 21.5 15Q12.6 16.3 11 27Q9.4 16.3.5 15Q9.4 13.5 11 3M22 0Q22.7 6 28 7Q22.7 8 22 14Q21 8 16 7Q21 6 22 0M23 18Q23.6 22 27 22.5Q23.6 23 23 27Q22.4 23 19 22.5Q22.4 22 23 18"/>
+      </symbol>
+      <symbol id="gear" viewBox="0 0 24 24">
+        <path d="M10 2h4l.6 2.5 2 .9 2.3-1.3 2.9 3-1.3 2.2.8 2 .1.2 2 .5v3l-2.6.6-1 1.8.8 2.1-3 2.2-2-1.5-2.2.4L12.5 23H9l-.6-2.6-2-1-2.2.8-2-3 1.5-2-.5-2.3-2.1-1V8.6L4 8l1-1.7-.7-2 3.1-1.8 1.8 1.6Z" transform="translate(1 .5) scale(.9)"/>
+        <circle cx="12" cy="11.7" r="3.4"/>
+      </symbol>
+      <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6"/></symbol>
+      <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12q10-16 20 0-10 16-20 0Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="back" viewBox="0 0 24 24"><path d="m10 5-7 7 7 7M3 12h18"/></symbol>
+      <symbol id="skipIcon" viewBox="0 0 24 24"><path fill="currentColor" d="m5 5 11 7-11 7ZM19 5v14"/></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M7.5 5v14M16.5 5v14"/></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
+      <symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13 1 5 5m0-5-5 5"/></symbol>
+      <symbol id="soundIcon" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13 0q3 3 0 6m3-9q6 6 0 12"/></symbol>
+      <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V6l12-3v12M9 10l12-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="18" cy="16" rx="3" ry="2.5"/></symbol>
+      <symbol id="rain" viewBox="0 0 24 24"><path d="M5 14a4 4 0 0 1 0-8 6 6 0 0 1 11.6 1A4 4 0 0 1 19 15H9m-2 3-1 2m6-2-1 3m6-3-1 2"/></symbol>
+      <symbol id="hourglass" viewBox="0 0 24 24"><path d="M5 2h14M5 22h14M7 2v4q0 3 5 6 5 3 5 6v4M17 2v4q0 3-5 6-5 3-5 6v4M8 7h8M9 19h6"/></symbol>
+      <symbol id="ring" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" pathLength="100"/></symbol>
+      <symbol id="heart" viewBox="0 0 32 32"><path fill="#ee8374" stroke="none" d="M16 28C-11 13 5-5 16 9 27-5 43 13 16 28Z"/></symbol>
+    </defs>
+  </svg>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="mobile-stars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <noscript>Чтобы открыть ночник, включите JavaScript в браузере.</noscript>
+  <main>
+    <form id="builder">
+      <header class="masthead">
+        <span class="art moon" aria-hidden="true"></span>
+        <div>
+          <h1>Волшебный ночник</h1>
+          <p id="subtitle">Уютные сказки для Аяза и Дамира</p>
+        </div>
+        <button type="button" id="settingsButton" class="hold" aria-label="Настройки, удерживайте 1,5 секунды">
+          <svg class="icon"><use href="#gear"/></svg>
+          <svg class="ring" aria-hidden="true"><use href="#ring"/></svg>
+          <span class="hint" role="status"></span>
+        </button>
+      </header>
+      <fieldset>
+        <legend><span>1</span>Кто сегодня главный герой?</legend>
+        <div class="options heroes">
+          <label><input type="radio" name="hero" value="older"><span class="tile">
+            <span class="art older"></span><span><b id="olderLabel">Аяз</b><small>3 года</small></span>
+          </span></label>
+          <label><input type="radio" name="hero" value="younger"><span class="tile">
+            <span class="art younger"></span><span><b id="youngerLabel">Дамир</b><small>1,5 года</small></span>
+          </span></label>
+          <label><input type="radio" name="hero" value="both" checked><span class="tile">
+            <span class="pair"><span class="art older"></span><span class="art younger"></span></span><span><b>Оба брата</b><small>вместе</small></span>
+          </span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><span>2</span>Выбери волшебный сюжет</legend>
+        <div class="options themes" id="themes"></div>
+        <div id="ideaBox" inert>
+          <div>
+            <div class="idea-input">
+              <input type="text" id="idea" maxlength="280" aria-label="О чём рассказать сказку?" placeholder="Например: про красную машинку и пушистого котенка...">
+              <button type="button" id="dictate" aria-label="Продиктовать идею" aria-pressed="false"><svg class="icon"><use href="#mic"/></svg></button>
+            </div>
+            <p id="dictationStatus" role="status"></p>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><span>3</span>Чей голос читает сказку?</legend>
+        <div class="options narrators">
+          <label><input type="radio" name="narrator" value="papa"><span class="tile"><span class="portrait papa"></span>Голос Папы</span></label>
+          <label><input type="radio" name="narrator" value="mama"><span class="tile"><span class="portrait mama"></span>Голос Мамы</span></label>
+          <label><input type="radio" name="narrator" value="storyteller" checked><span class="tile"><span class="portrait teller"></span>Сказочник</span></label>
+        </div>
+      </fieldset>
+      <div class="start-wrap">
+        <button class="primary" id="start" type="submit"><svg class="icon"><use href="#sparkles"/></svg>Начать волшебную сказку</button>
+      </div>
+    </form>
+
+    <section id="player" hidden aria-labelledby="storyTitle">
+      <header class="player-bar">
+        <button type="button" class="hold" id="exit" aria-label="Выйти, удерживайте 1,5 секунды">
+          <svg class="icon"><use href="#back"/></svg>Выйти
+          <svg class="ring" aria-hidden="true"><use href="#ring"/></svg>
+          <span class="hint" role="status"></span>
+        </button>
+        <h2 id="storyTitle" tabindex="-1"></h2>
+        <div class="clock"><svg class="icon"><use href="#hourglass"/></svg><time id="countdown" role="timer">15:00</time></div>
+      </header>
+      <article class="book-page">
+        <figure class="breathe">
+          <div class="scene-frame" role="img" aria-label="Иллюстрация к сказке">
+            <img class="scene-layer" alt="" decoding="async" draggable="false">
+            <img class="scene-layer" alt="" decoding="async" draggable="false">
+          </div>
+          <figcaption><span class="art moon" aria-hidden="true"></span>Дышим медленно и сладко засыпаем...</figcaption>
+        </figure>
+        <div id="reader" tabindex="0" role="region" aria-label="Текст сказки">
+          <p id="loading" role="status"></p>
+          <div id="paragraphs"></div>
+        </div>
+      </article>
+      <div class="dock">
+        <div id="source" role="status"></div>
+        <div class="transport">
+          <button id="restart"><svg class="icon"><use href="#skipIcon"/></svg>В начало</button>
+          <button id="toggle" class="primary"><svg class="icon"><use href="#pause"/></svg><span>Пауза</span></button>
+          <button id="next">Дальше<svg class="icon"><use href="#skipIcon"/></svg></button>
+        </div>
+        <div class="chips sounds" role="group" aria-label="Фоновые звуки">
+          <button data-mode="none" aria-pressed="true"><svg class="icon"><use href="#mute"/></svg>Без фона</button>
+          <button data-mode="lullaby" aria-pressed="false"><svg class="icon"><use href="#music"/></svg>Колыбельная</button>
+          <button data-mode="rain" aria-pressed="false"><svg class="icon"><use href="#rain"/></svg>Дождик</button>
+        </div>
+        <label class="volume"><svg class="icon"><use href="#soundIcon"/></svg><input type="range" min="0" max="100" value="25" id="volume" aria-label="Громкость фона"><output for="volume">25%</output></label>
+        <div class="chips timers" role="group" aria-label="Таймер сна">
+          <button data-minutes="10" aria-pressed="false">10 мин</button>
+          <button data-minutes="15" aria-pressed="true">15 мин</button>
+          <button data-minutes="25" aria-pressed="false">25 мин</button>
+          <button data-minutes="0" aria-pressed="false">∞ Без таймера</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="gift" aria-labelledby="giftTitle">
+    <div class="gift-art" role="img" aria-label="Братья спят в обнимку с мишкой у нарядной ёлки"></div>
+    <div class="letter">
+      <h2 id="giftTitle" tabindex="-1" autofocus><span class="sr-only">🎄 </span>С Новым 2027 годом,<br>Мама и Папа!</h2>
+      <p>Этот волшебный ночник создан специально для вас, чтобы вечера с <strong id="together">Аязом и Дамиром</strong> были тихими, уютными и без лишних хлопот.</p>
+      <p>Выбирайте героя, сюжет и голос — а сказка убаюкает малышей сама.</p>
+      <div class="signature">С любовью, Санжар <svg class="icon" role="img" aria-label="❤️"><use href="#heart"/></svg></div>
+      <button class="primary" id="openGift"><svg class="icon"><use href="#sparkles"/></svg>Открыть ночник</button>
+    </div>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <form id="preferences" autocomplete="off" novalidate>
+      <header><h2 id="settingsTitle">Настройки для родителей</h2><button type="button" id="closeSettings" aria-label="Закрыть">×</button></header>
+      <div class="fields">
+        <div class="names">
+          <label>Старший брат<input name="older" type="text" maxlength="28" placeholder="Аяз"></label>
+          <label>Младший брат<input name="younger" type="text" maxlength="28" placeholder="Дамир"></label>
+        </div>
+        <label>Любимые игрушки и увлечения<textarea name="toys" rows="2" maxlength="400" placeholder="Например, машинки и мультфильм «Фиксики»"></textarea></label>
+        <h3>Генерация новых сказок ИИ <small>(необязательно)</small></h3>
+        <button type="button" id="enableFamily">Подключить семейные ключи</button>
+        <input type="file" id="familyFile" hidden accept=".txt,text/plain" aria-label="Файл семейных ключей">
+        <p role="status" id="familyStatus"></p>
+        <label>Адрес сервиса ИИ<input name="baseUrl" type="url" spellcheck="false" autocapitalize="none"></label>
+        <label>Ключ доступа к ИИ<span class="secret"><input name="llmApiKey" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none"><button type="button" aria-label="Показать ключ" aria-pressed="false"><svg class="icon"><use href="#eye"/></svg></button></span></label>
+        <label>Название модели<input name="model" type="text" spellcheck="false" autocapitalize="none"></label>
+        <h3>Голоса родителей в Fish Audio <small>(необязательно)</small></h3>
+        <label>Ключ доступа к Fish Audio<span class="secret"><input name="ttsApiKey" type="password" autocomplete="new-password" spellcheck="false" autocapitalize="none"><button type="button" aria-label="Показать ключ" aria-pressed="false"><svg class="icon"><use href="#eye"/></svg></button></span></label>
+        <label>Идентификатор голоса Папы<input name="papaVoiceId" type="text" spellcheck="false" autocapitalize="none"></label>
+        <label>Идентификатор голоса Мамы<input name="mamaVoiceId" type="text" spellcheck="false" autocapitalize="none"></label>
+        <p>Настройки и ключи сохраняются в этом браузере. Используйте только личное устройство. С ключом ИИ имена, возраст, тема и увлечения отправляются выбранному сервису. Для озвучки голосом родителя Fish Audio получит текст сказки. Без ключей доступны готовые сказки и записи.</p>
+        <p id="storageStatus" role="status"></p>
+        <button type="button" id="showGift">Посмотреть открытку Санжара</button>
+      </div>
+      <footer><button class="primary" type="submit">💾 Сохранить и закрыть</button></footer>
+    </form>
+  </dialog>
+</body>
+</html>
